@@ -31,6 +31,7 @@
 
 @media (min-width: 1024px) {
   :root {
+    --nav-h: 5rem;
     --gutter: 2rem;
   }
 }
@@ -78,6 +79,14 @@
     @apply mx-auto w-full max-w-7xl;
     padding-left: max(var(--gutter), env(safe-area-inset-left, 0px));
     padding-right: max(var(--gutter), env(safe-area-inset-right, 0px));
+  }
+
+  /* Edge-to-edge rail for the nav and the full-bleed hero (logo and headline hug the screen edge). */
+  .shell-wide {
+    @apply w-full;
+    --wide-gutter: max(var(--gutter), min(2.4vw, 3rem));
+    padding-left: max(var(--wide-gutter), env(safe-area-inset-left, 0px));
+    padding-right: max(var(--wide-gutter), env(safe-area-inset-right, 0px));
   }
 
   /* Section padding follows the screen: wide and tall screens get room, short

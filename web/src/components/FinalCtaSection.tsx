@@ -9,7 +9,7 @@ import { MARK_PATHS } from "@/components/brand/markGeometry";
 const FinalCtaSection = ({ hasWork = false }: { hasWork?: boolean }) => {
   return (
     <section
-      id="work"
+      id={hasWork ? undefined : "work"}
       aria-labelledby="final-cta-title"
       className="relative isolate scroll-mt-16 overflow-hidden border-t border-line"
     >
@@ -60,9 +60,9 @@ const FinalCtaSection = ({ hasWork = false }: { hasWork?: boolean }) => {
 
         {hasWork ? (
           <p className="mt-[clamp(2rem,6svh,3.5rem)] max-w-xl border-t border-line pt-6 text-sm leading-relaxed text-ink-muted">
-            Want to see how we work on real projects?{" "}
+            Want to see more of what we have built?{" "}
             <Link href="/work" className="text-ink underline decoration-signal underline-offset-4 hover:text-signal">
-              Read our case studies
+              Browse all projects
             </Link>
             .
           </p>

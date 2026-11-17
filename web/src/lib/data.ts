@@ -2,6 +2,7 @@
 // Each returns `null` when Supabase is not configured or a query fails —
 // pages then render their built-in placeholder content instead of crashing,
 // and the admin panel shows the honest "connect Supabase" setup state.
+import { devSampleBySlug, withDevSamples } from "@/lib/dev/sampleProjects";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { isPublicSupabaseConfigured } from "@/lib/supabase/admin";
 import {
@@ -140,27 +141,34 @@ export async function getPublishedServiceBySlug(
   return isServiceDetailPublished(normalized) ? normalized : null;
 }
 
+export const CASE_STUDY_COLUMNS =
+  "id, title, slug, summary, body, category, services, year, client, featured_on_home, sort_order, status, published_at, created_at, updated_at";
+
 export async function getPublishedCaseStudies(): Promise<CaseStudyRow[] | null> {
-  return safeQuery((client) =>
+  const rows = await safeQuery((client) =>
     client
       .from("case_studies")
       .select(
-        "id, title, slug, summary, body, status, published_at, created_at, updated_at",
+        CASE_STUDY_COLUMNS,
       )
       .eq("status", "published")
+      .order("sort_order", { ascending: true })
       .order("published_at", { ascending: false })
       .returns<CaseStudyRow[]>(),
   );
+  return withDevSamples(rows);
 }
 
 export async function getPublishedCaseStudyBySlug(
   slug: string,
 ): Promise<CaseStudyRow | null> {
+  const sample = devSampleBySlug(slug);
+  if (sample) return sample;
   return safeQuery((client) =>
     client
       .from("case_studies")
       .select(
-        "id, title, slug, summary, body, status, published_at, created_at, updated_at",
+        CASE_STUDY_COLUMNS,
       )
       .eq("slug", slug)
       .eq("status", "published")

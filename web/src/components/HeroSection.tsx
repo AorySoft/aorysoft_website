@@ -1,53 +1,113 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowDown, ArrowRight, Globe, Sparkle, Zap } from "lucide-react";
 import type { ServiceRow } from "@/lib/types";
-import GhostMark from "@/components/brand/GhostMark";
 import { serviceHrefFor } from "@/components/capabilities/serviceModel";
-import HeroSculpture from "@/components/hero/HeroSculpture";
+import BlastHero from "@/components/hero/blast/BlastHero";
 import { HERO_NODES } from "@/components/hero/nodes";
+import RopeField from "@/components/hero/ropes/RopeField";
 import styles from "@/components/hero/HeroSection.module.css";
 
+const PHRASE = "real-world impact";
+
+/** The phrase resolves out of a blur, letter by letter (screen readers get the plain text). */
+function BlurPhrase({ text }: { text: string }) {
+  let index = 0;
+  return (
+    <em className={`${styles.phrase} not-italic`}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {text.split(" ").map((word, w) => (
+          <span key={w}>
+            {w > 0 ? " " : null}
+            <span className={styles.word}>
+              {Array.from(word).map((char) => (
+                <span key={index} className={styles.char} style={{ "--i": index++ } as React.CSSProperties}>
+                  {char}
+                </span>
+              ))}
+            </span>
+          </span>
+        ))}
+      </span>
+    </em>
+  );
+}
+
+/**
+ * Full-bleed hero under the transparent nav: headline + CTAs top-left, the 3D A
+ * centred, ropes across the whole screen, and a bottom rail (scroll cue · blast
+ * cue · studio card + lead).
+ */
 const HeroSection = ({ services }: { services?: ServiceRow[] | null }) => {
-  // Each node opens its published service page when one exists, else the capability tab.
+  // Kept for the SVG fallback's API; the bare hero mark shows no node labels.
   const nodeHrefs = HERO_NODES.map((node) => serviceHrefFor(services, node.keys));
 
   return (
-    <section aria-labelledby="hero-title" className="relative isolate overflow-hidden">
-      {/* Ghosted A cropped at the lower-left, echoing the logo field. */}
-      <GhostMark className="-bottom-40 -left-48 h-[46rem] opacity-[0.045] md:-left-24" />
-      <div className={`${styles.field} pointer-events-none absolute inset-0 -z-10`} aria-hidden="true" />
+    <section aria-labelledby="hero-title" className={`${styles.hero} relative isolate overflow-hidden`}>
+      <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+        <div className={`${styles.field} absolute inset-0`} />
+        <RopeField className="absolute inset-0" />
+      </div>
 
-      {/* Sized to the visible viewport (styles.layout): nav + hero fit the first screen on laptops. */}
-      <div className={`shell relative ${styles.layout}`}>
+      <div className={`shell-wide ${styles.layout}`}>
         <div className={styles.copy}>
           <h1
             id="hero-title"
-            className={`${styles.title} text-balance font-display leading-[1.02] tracking-[-0.025em] text-ink`}
+            data-quake
+            className={`${styles.title} font-display leading-[0.98] tracking-[-0.03em] text-ink`}
           >
             AI-first solutions,{" "}
-            <em className={`${styles.phrase} italic sm:whitespace-nowrap`}>real-world impact</em>
+            <br className="hidden lg:inline" />
+            <BlurPhrase text={PHRASE} />
           </h1>
 
-          <p className={`${styles.lead} max-w-[34rem] text-pretty leading-relaxed text-ink-muted`}>
-            We build websites, apps, AI systems, and automation that help teams
-            get work done. Clear scope, practical delivery, and systems you can
-            keep running.
-          </p>
-
-          <div className={`${styles.actions} grid grid-cols-2 gap-3 sm:flex sm:gap-4`}>
-            <Link href="/quote" className={`${styles.cta} btn-primary sm:min-w-[10.5rem]`}>
-              <span>Get a Quote</span>
+          <div data-quake className={styles.actions}>
+            <Link href="/quote" className={styles.cta}>
+              <span>Get a quote</span>
               <ArrowRight size={16} aria-hidden="true" className={styles.arrow} />
             </Link>
-            <Link href="/contact" className="btn-secondary sm:min-w-[10.5rem]">
-              Contact us
+            <Link href="/contact" className={styles.cta}>
+              <span>Book a call</span>
+              <ArrowRight size={16} aria-hidden="true" className={styles.arrow} />
             </Link>
           </div>
         </div>
 
-        <div className={`${styles.art} relative`}>
-          <div className={`${styles.sheen} pointer-events-none absolute inset-[6%] -z-10`} aria-hidden="true" />
-          <HeroSculpture nodeHrefs={nodeHrefs} />
+        {/* In the flow on phones; floats dead-centre behind the copy from lg up. */}
+        <div className={styles.art}>
+          <BlastHero nodeHrefs={nodeHrefs} />
+        </div>
+
+        <div className={styles.rail}>
+          <a href="#services" className={styles.scroll} aria-label="Scroll to services">
+            <ArrowDown size={14} aria-hidden="true" />
+          </a>
+
+          <div className={styles.cue}>
+            <button type="button" data-blast-trigger className={styles.blast} aria-label="Hold to blast the logo apart">
+              Hold to <Sparkle size={16} aria-hidden="true" className={styles.spark} /> blast
+            </button>
+            <p className={styles.lines}>
+              Touch <Zap size={14} aria-hidden="true" className={styles.bolt} /> the lines.
+            </p>
+          </div>
+
+          <div data-quake className={styles.info}>
+            <dl className={styles.card}>
+              <div className={styles.cell}>
+                <dt className="sr-only">Where</dt>
+                <Globe size={26} strokeWidth={1.25} aria-hidden="true" />
+                <dd>Worldwide</dd>
+              </div>
+              <div className={styles.cell}>
+                <dt className="sr-only">What</dt>
+                <dd>AI-first studio for web, apps &amp; automation.</dd>
+              </div>
+            </dl>
+            <p className={styles.lead}>
+              We build websites, apps, AI systems, and automation that help teams get work done.
+            </p>
+          </div>
         </div>
       </div>
     </section>

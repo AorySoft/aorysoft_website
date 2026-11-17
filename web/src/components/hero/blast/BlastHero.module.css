@@ -1,0 +1,19 @@
+/* The square 600 × 600 art box of HeroSculpture's SVG. */
+.stage {
+  position: absolute;
+  inset: 0 0 auto;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+/* Canvas overhangs the box 30% per side (CANVAS_OVERHANG = 1.6) so shards fly past it. */
+.host {
+  position: absolute;
+  inset: -30%;
+}
+
+.host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

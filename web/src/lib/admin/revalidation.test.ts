@@ -23,6 +23,7 @@ describe("revalidationTargets", () => {
 
   it("cases refresh /work and services refresh every detail page", () => {
     expect(has(revalidationTargets("cases"), "/work")).toBe(true);
+    expect(has(revalidationTargets("cases"), "/work/[slug]", "page")).toBe(true);
     expect(has(revalidationTargets("services"), "/services/[slug]", "page")).toBe(
       true,
     );

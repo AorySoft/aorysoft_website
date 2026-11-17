@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import HeroSection from "@/components/HeroSection";
+import AboutIntroSection from "@/components/AboutIntroSection";
+import KeyFactsSection from "@/components/KeyFactsSection";
 import ServicesSection from "@/components/ServicesSection";
 import HowWeWorkSection from "@/components/HowWeWorkSection";
 import TechnologiesSection from "@/components/TechnologiesSection";
 import IndustriesSection from "@/components/IndustriesSection";
 import ReviewsSection from "@/components/ReviewsSection";
 import FinalCtaSection from "@/components/FinalCtaSection";
+import WorkShowcase from "@/components/work/WorkShowcase";
 import { getActiveServices, getPublishedCaseStudies, getPublishedReviews } from "@/lib/data";
 import { SITE_DEFAULT_TITLE } from "@/lib/site";
 
@@ -30,7 +33,8 @@ export const metadata: Metadata = {
 
 // Home is a summary: every section links on to its dedicated page. Reviews
 // render only once at least one is published (no empty band); careers live in
-// the nav and footer. The #work anchor and case-study note are in FinalCtaSection.
+// the nav and footer. #work is the WorkShowcase once a project is published,
+// otherwise FinalCtaSection carries the anchor and the honest no-work note.
 export default async function Home() {
   const [services, reviews, cases] = await Promise.all([
     getActiveServices(),
@@ -38,10 +42,15 @@ export default async function Home() {
     getPublishedCaseStudies(),
   ]);
 
+  // overflow-x-clip, not -hidden: "hidden" makes <main> a scroll container,
+  // which breaks position: sticky (the pinned "Selected work" strip).
   return (
-    <main className="overflow-x-hidden">
+    <main className="overflow-x-clip">
       <HeroSection services={services} />
+      <AboutIntroSection />
+      <KeyFactsSection />
       <ServicesSection services={services} />
+      <WorkShowcase projects={cases} />
       <HowWeWorkSection />
       <TechnologiesSection />
       <IndustriesSection />

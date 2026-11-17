@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import PageEndCta from "@/components/patterns/PageEndCta";
 import PageHero from "@/components/patterns/PageHero";
+import ProjectCard from "@/components/work/ProjectCard";
 import { getPublishedCaseStudies } from "@/lib/data";
 
 export const revalidate = 60;
@@ -10,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const cases = await getPublishedCaseStudies();
   const enabled = (cases?.length ?? 0) >= 1;
   return {
-    title: "Case studies",
+    title: "Our work",
     description:
       "Selected AorySoft work — real projects cleared for public display.",
     alternates: { canonical: "/work" },
@@ -20,6 +21,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+/** Every published project as a two-column card grid (one column on phones). */
 export default async function WorkPage() {
   const cases = (await getPublishedCaseStudies()) ?? [];
   if (cases.length < 1) notFound();
@@ -27,31 +29,29 @@ export default async function WorkPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Case studies"
-        title="Case studies"
+        eyebrow="Our work"
+        title={
+          <>
+            Products, AI systems, and automation <em className="italic">we have shipped.</em>
+          </>
+        }
         lead="Projects cleared for public display. We do not publish fictional client work."
       />
 
-      <section aria-label="Case studies" className="section-y">
+      <section aria-label="Projects" className="section-y">
         <div className="shell">
-          <ol className="border-t border-line">
+          <ol className="grid gap-x-[clamp(2rem,5vw,4.5rem)] gap-y-[clamp(3rem,9svh,5.5rem)] md:grid-cols-2">
             {cases.map((item, index) => (
-              <li key={item.id} className="grid gap-4 border-b border-line py-[clamp(1.75rem,5svh,3rem)] md:grid-cols-12 md:gap-8">
-                <div className="md:col-span-4">
-                  <span className="block text-xs font-medium tabular-nums text-ink-muted">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <h2 className="mt-2 font-display text-[clamp(1.625rem,min(2.6vw,4.6svh),2.25rem)] leading-tight text-ink">
-                    {item.title}
-                  </h2>
-                  {item.summary ? <p className="mt-3 text-sm font-medium text-signal">{item.summary}</p> : null}
-                </div>
-                <div className="max-w-measure whitespace-pre-wrap text-base leading-relaxed text-ink-muted md:col-span-8">
-                  {item.body}
-                </div>
+              <li key={item.id} className={index % 2 === 1 ? "md:mt-[clamp(3rem,12svh,8rem)]" : undefined}>
+                <ProjectCard project={item} position={index} headingLevel="h2" />
               </li>
             ))}
           </ol>
+
+          <p className="mt-[clamp(3.5rem,10svh,6rem)] max-w-2xl border-t border-line pt-6 text-base leading-relaxed text-ink-muted">
+            Not every project can be shown publicly. If you want to see something close
+            to what you are planning, ask and we will share relevant examples privately.
+          </p>
         </div>
       </section>
 

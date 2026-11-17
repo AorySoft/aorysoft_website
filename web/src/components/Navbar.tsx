@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { ArrowUpRight, X } from "lucide-react";
 import BrandMark from "@/components/BrandMark";
 
 type NavItem = {
@@ -18,7 +18,6 @@ const Navbar = ({
   showBlog?: boolean;
   showWork?: boolean;
 }) => {
-  const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const pathname = usePathname();
   const menuId = useId();
@@ -30,17 +29,10 @@ const Navbar = ({
     { name: "Services", path: "/services" },
     { name: "About", path: "/about" },
     ...(showBlog ? [{ name: "Blog", path: "/blog" }] : []),
-    ...(showWork ? [{ name: "Case studies", path: "/work" }] : []),
+    ...(showWork ? [{ name: "Work", path: "/work" }] : []),
     { name: "Careers", path: "/careers" },
     { name: "Contact", path: "/contact" },
   ];
-
-  useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 24);
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
 
   const [prevPathname, setPrevPathname] = useState(pathname);
   if (prevPathname !== pathname) {
@@ -104,65 +96,48 @@ const Navbar = ({
   const isActive = (item: NavItem) =>
     item.path === "/" ? pathname === "/" : pathname.startsWith(item.path);
 
-  const linkClasses = (active: boolean) =>
-    `text-sm underline-offset-[6px] transition-colors duration-200 ${
-      active
-        ? "text-ink underline decoration-signal decoration-1"
-        : "text-ink-muted hover:text-ink"
-    }`;
-
   return (
     <nav
       aria-label="Main"
+      data-quake
       className={`fixed top-0 left-0 right-0 z-50 pt-[env(safe-area-inset-top,0px)] transition-colors duration-300 ${
-        isScrolled
+        isMobileMenuOpen
           ? "border-b border-line bg-canvas/90 backdrop-blur-md"
           : "bg-transparent"
       }`}
     >
-      <div className="shell">
-        <div className="flex h-16 items-center justify-between gap-4">
-          {/* Logo and CTA are equal flex-1 slots so the centred links keep
-              their natural width; web-font swaps in either slot no longer
-              resize/shift the link row (Vercel CLS report). */}
-          <div className="flex flex-1 items-center">
-            <BrandMark size="sm" />
-          </div>
+      <div className="shell-wide">
+        {/* Logo left, actions right. The links live in the Menu panel at every width. */}
+        <div className="flex h-[var(--nav-h)] items-center justify-between gap-4">
+          <BrandMark size="sm" />
 
-          <div className="hidden flex-none items-center justify-center gap-8 md:flex">
-            {navItems.map((item) => (
-              <Link
-                key={item.name}
-                href={item.path}
-                aria-current={isActive(item) ? "page" : undefined}
-                className={`py-2 ${linkClasses(isActive(item))}`}
-              >
-                {item.name}
-              </Link>
-            ))}
-          </div>
-
-          <div className="hidden flex-1 justify-end md:flex">
-            <Link href="/quote" className="btn-primary !px-5 !py-2.5">
-              Get a Quote
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            <Link
+              href="/contact"
+              className="hidden h-10 items-center rounded-full bg-ink px-5 text-sm font-medium uppercase tracking-[0.02em] text-canvas transition hover:bg-signal sm:inline-flex"
+            >
+              Let&apos;s talk
             </Link>
+            <button
+              ref={menuButtonRef}
+              type="button"
+              className="inline-flex h-10 items-center gap-3 rounded-full border border-ink/70 px-5 text-sm font-medium uppercase tracking-[0.02em] text-ink transition hover:border-signal hover:text-signal"
+              aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={isMobileMenuOpen}
+              aria-controls={menuId}
+              onClick={() => setIsMobileMenuOpen((open) => !open)}
+            >
+              <span aria-hidden="true">{isMobileMenuOpen ? "Close" : "Menu"}</span>
+              {isMobileMenuOpen ? (
+                <X className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <span aria-hidden="true" className="flex w-4 flex-col gap-[5px]">
+                  <span className="h-px w-full bg-current" />
+                  <span className="h-px w-full bg-current" />
+                </span>
+              )}
+            </button>
           </div>
-
-          <button
-            ref={menuButtonRef}
-            type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-atelier text-ink-muted transition hover:bg-surface hover:text-ink md:hidden"
-            aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={isMobileMenuOpen}
-            aria-controls={menuId}
-            onClick={() => setIsMobileMenuOpen((open) => !open)}
-          >
-            {isMobileMenuOpen ? (
-              <X className="h-5 w-5" aria-hidden="true" />
-            ) : (
-              <Menu className="h-5 w-5" aria-hidden="true" />
-            )}
-          </button>
         </div>
       </div>
 
@@ -170,26 +145,35 @@ const Navbar = ({
         <div
           id={menuId}
           ref={menuPanelRef}
-          className="border-t border-line bg-canvas/95 backdrop-blur-md md:hidden"
+          className="max-h-[calc(100svh-var(--nav-h))] overflow-y-auto border-t border-line bg-canvas/95 backdrop-blur-md"
         >
-          <div className="shell space-y-1 py-4">
-            {navItems.map((item) => (
-              <Link
-                key={item.name}
-                href={item.path}
-                onClick={() => setIsMobileMenuOpen(false)}
-                aria-current={isActive(item) ? "page" : undefined}
-                className={`block rounded-atelier px-3 py-2.5 ${linkClasses(
-                  isActive(item),
-                )}`}
-              >
-                {item.name}
-              </Link>
-            ))}
+          <div className="shell-wide grid gap-8 py-8 md:grid-cols-[1fr_auto] md:items-end md:py-12">
+            <ul className="space-y-1">
+              {navItems.map((item) => (
+                <li key={item.name}>
+                  <Link
+                    href={item.path}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    aria-current={isActive(item) ? "page" : undefined}
+                    className={`group inline-flex items-baseline gap-3 py-1 font-display text-4xl tracking-[-0.02em] transition-colors md:text-6xl ${
+                      isActive(item)
+                        ? "text-ink underline decoration-signal decoration-1 underline-offset-8"
+                        : "text-ink-muted hover:text-ink"
+                    }`}
+                  >
+                    {item.name}
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className="h-5 w-5 -translate-x-1 opacity-0 transition group-hover:translate-x-0 group-hover:opacity-100"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
             <Link
               href="/quote"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="btn-primary mt-3 w-full"
+              className="btn-primary w-full rounded-full md:w-auto"
             >
               Get a Quote
             </Link>

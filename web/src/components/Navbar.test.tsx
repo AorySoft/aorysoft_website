@@ -53,6 +53,27 @@ describe("Navbar mobile menu", () => {
     expect(document.getElementById("main-content")).not.toHaveAttribute("inert");
   });
 
+  it("shows the Let's talk pill and a Menu toggle that holds every page link", () => {
+    renderWithPage();
+    expect(screen.getByRole("link", { name: "Let's talk" })).toHaveAttribute("href", "/contact");
+    // No inline link row: page links only appear once the menu opens.
+    expect(screen.queryByRole("link", { name: "Services" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    for (const name of ["Home", "Services", "About", "Careers", "Contact"]) {
+      expect(screen.getByRole("link", { name })).toBeInTheDocument();
+    }
+    expect(screen.getByRole("link", { name: "About" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("stays transparent while scrolling so each section shows through", () => {
+    renderWithPage();
+    Object.defineProperty(window, "scrollY", { value: 800, configurable: true });
+    fireEvent.scroll(window);
+    const nav = screen.getByRole("navigation", { name: "Main" });
+    expect(nav).toHaveClass("bg-transparent");
+    expect(nav.className).not.toMatch(/bg-canvas/);
+  });
+
   it("pulls stray focus (e.g. the logo link) back into the menu", () => {
     renderWithPage();
     fireEvent.click(screen.getByRole("button", { name: "Open menu" }));

@@ -29,9 +29,18 @@ function MarkPaths(props: React.SVGProps<SVGPathElement>) {
  */
 export default function HeroSculpture({
   nodeHrefs = [],
+  webgl = false,
+  bare = false,
+  children,
 }: {
   /** Per node (same order as NODES): a published service page, or null to open the capability tab. */
   nodeHrefs?: readonly (string | null)[];
+  /** A WebGL mark (BlastHero) has taken over: fade out the SVG planes and face. */
+  webgl?: boolean;
+  /** Only the mark: no horizon, signal routes, wordmark or node labels (full-bleed hero). */
+  bare?: boolean;
+  /** Layered above the SVG scene, below the node labels. */
+  children?: React.ReactNode;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   // Per-instance SVG ids: duplicate ids would point every copy at the first (possibly hidden) one.
@@ -91,7 +100,7 @@ export default function HeroSculpture({
   }, []);
 
   return (
-    <div ref={rootRef} className={styles.root}>
+    <div ref={rootRef} className={styles.root} data-webgl={webgl || undefined} data-bare={bare || undefined}>
       <svg
         className={styles.scene}
         viewBox="0 0 600 600"
@@ -164,9 +173,11 @@ export default function HeroSculpture({
           </g>
         </g>
 
-        <line x1="20" y1="399" x2="580" y2="399" stroke={`url(#${ids.horizon})`} strokeWidth="1" />
+        {bare ? null : (
+          <line x1="20" y1="399" x2="580" y2="399" stroke={`url(#${ids.horizon})`} strokeWidth="1" />
+        )}
 
-        {NODES.map((node, index) => (
+        {(bare ? [] : NODES).map((node, index) => (
           <g key={node.label} data-active={activeNode === index || undefined} className={styles.route}>
             <path className={styles.track} d={node.path} />
             <path
@@ -180,11 +191,15 @@ export default function HeroSculpture({
         ))}
       </svg>
 
-      <span className={styles.wordmark} aria-hidden="true">
-        AorySoft
-      </span>
+      {children}
 
-      <ul className={styles.labels} aria-label="What we build">
+      {bare ? null : (
+        <span className={styles.wordmark} aria-hidden="true">
+          AorySoft
+        </span>
+      )}
+
+      <ul className={styles.labels} aria-label="What we build" hidden={bare}>
         {NODES.map((node, index) => {
           const href = nodeHrefs[index] ?? null;
           return (

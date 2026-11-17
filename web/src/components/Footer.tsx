@@ -24,7 +24,7 @@ export default function Footer({
     { name: "Home", path: "/" },
     { name: "About", path: "/about" },
     { name: "Services", path: "/services" },
-    ...(showWork ? [{ name: "Case studies", path: "/work" }] : []),
+    ...(showWork ? [{ name: "Work", path: "/work" }] : []),
     ...(showBlog ? [{ name: "Blog", path: "/blog" }] : []),
   ];
 

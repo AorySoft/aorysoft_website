@@ -1,0 +1,219 @@
+/* Project cards, the home "Selected work" strip and the /work grid. */
+
+/* ── Light band: re-maps the theme tokens so every child (buttons, eyebrow,
+   cards) renders on white. Signal is darkened to cyan-700 so links and the
+   primary button keep >= 4.5:1 contrast on white. ─────────────────────── */
+.light {
+  color-scheme: light;
+  --color-canvas: 255 255 255;
+  --color-surface: 244 246 248;
+  --color-surface-raised: 236 240 244;
+  --color-line: 226 230 235;
+  --color-line-strong: 148 160 174;
+  --color-ink: 11 15 20;
+  --color-ink-muted: 71 85 105;
+  --color-ink-subtle: 100 116 139;
+  --color-signal: 14 116 144;
+  --color-signal-deep: 37 99 235;
+  background: rgb(var(--color-canvas));
+  color: rgb(var(--color-ink));
+}
+
+/* ── Image frame (placeholder until project images land) ─────────────────── */
+.frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 670 / 460;
+  border: 1px solid rgb(var(--color-line));
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse 70% 80% at 85% 15%, rgb(var(--color-signal-deep) / 0.22), transparent 65%),
+    radial-gradient(ellipse 60% 60% at 10% 100%, rgb(var(--color-signal) / 0.1), transparent 70%),
+    rgb(var(--color-surface));
+}
+
+.frameMark {
+  position: absolute;
+  right: -8%;
+  bottom: -14%;
+  height: 92%;
+  width: auto;
+  color: rgb(var(--color-signal));
+  opacity: 0.16;
+  transition:
+    transform 700ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 400ms ease-out;
+}
+
+.frameIndex {
+  position: absolute;
+  left: 1.25rem;
+  bottom: 0.75rem;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(3.5rem, 9cqw, 6rem);
+  line-height: 1;
+  color: rgb(var(--color-ink) / 0.9);
+}
+
+.frameLabel {
+  position: absolute;
+  left: 1.25rem;
+  top: 1.1rem;
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgb(var(--color-ink-muted));
+}
+
+/* ── Card ─────────────────────────────────────────────────────────────────── */
+.card {
+  container-type: inline-size;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.card:hover .frameMark,
+.card:focus-visible .frameMark {
+  transform: translate(-4%, -6%) scale(1.06);
+  opacity: 0.28;
+}
+
+.card:focus-visible {
+  outline: 2px solid rgb(var(--color-signal));
+  outline-offset: 6px;
+  border-radius: 10px;
+}
+
+.explore {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgb(var(--color-ink));
+}
+
+.explore svg {
+  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.card:hover .explore,
+.card:focus-visible .explore {
+  color: rgb(var(--color-signal));
+}
+
+.card:hover .explore svg,
+.card:focus-visible .explore svg {
+  transform: translateX(4px);
+}
+
+/* ── Home strip: vertical stack by default (phones, reduced motion, no JS) ── */
+.track {
+  display: flex;
+  flex-direction: column;
+}
+
+.panel {
+  position: relative;
+  padding-block: clamp(2rem, 6svh, 3rem);
+  padding-inline: max(var(--gutter), env(safe-area-inset-left, 0px));
+  border-top: 1px solid rgb(var(--color-line));
+}
+
+.panelIntro {
+  padding-top: clamp(3rem, 10svh, 6rem);
+}
+
+.panel:first-child {
+  border-top: 0;
+}
+
+/* Pinned horizontal strip on wide screens when motion is welcome. */
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .pin {
+    position: relative;
+  }
+
+  .sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: flex;
+    align-items: center;
+    overflow-x: auto; /* no-JS fallback: scroll the row by hand */
+    overflow-y: hidden;
+  }
+
+  .pin[data-enhanced] .sticky {
+    overflow: hidden;
+  }
+
+  .track {
+    flex-direction: row;
+    align-items: stretch;
+    height: min(100svh - 4rem, 46rem);
+    will-change: transform;
+  }
+
+  .panel {
+    flex: 0 0 auto;
+    width: clamp(24rem, 44vw, 40rem);
+    padding: 0 clamp(2rem, 4vw, 4.5rem);
+    border-top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  /* Intro lines up with the page shell's left edge. */
+  .panelIntro {
+    box-sizing: content-box;
+    width: clamp(20rem, 32vw, 30rem);
+    padding-left: max(var(--gutter), calc((100vw - 80rem) / 2 + var(--gutter)));
+  }
+
+  /* Divider that draws in as the panel arrives. */
+  .panel + .panel::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: rgb(var(--color-line));
+    transform: scaleY(var(--line, 1));
+    transform-origin: top;
+    transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .pin[data-enhanced] .panel + .panel::before {
+    --line: 0;
+  }
+
+  .pin[data-enhanced] .panel[data-in]::before {
+    --line: 1;
+  }
+
+  /* Card body rises into place as it travels in from the right (--rise: 1 → 0). */
+  .rise {
+    translate: 0 calc(var(--rise, 0) * 9rem);
+    opacity: calc(1 - var(--rise, 0) * 0.85);
+  }
+
+  /* Keep frame + text inside the pinned viewport on short laptops. */
+  .panel .frame {
+    max-height: calc(min(100svh - 4rem, 46rem) - 15rem);
+    width: auto;
+    max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frameMark,
+  .explore svg {
+    transition: none;
+  }
+}

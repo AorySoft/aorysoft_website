@@ -33,6 +33,12 @@
   animation: assemble 1.8s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Bare (full-bleed hero): the parent sets the size; the box is the square scene only. */
+.root[data-bare] {
+  max-width: none;
+  aspect-ratio: 1;
+}
+
 .scene {
   position: absolute;
   inset: 0 0 auto;
@@ -201,6 +207,13 @@
       assemble 1.8s cubic-bezier(0.16, 1, 0.3, 1) both,
       drift 14s ease-in-out 1.8s infinite;
   }
+}
+
+/* BlastHero's WebGL A has taken over the mark. */
+.root[data-webgl] .plane,
+.root[data-webgl] .face {
+  opacity: 0;
+  transition: opacity 400ms ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {

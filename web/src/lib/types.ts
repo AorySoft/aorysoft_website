@@ -59,6 +59,15 @@ export type CaseStudyRow = {
   slug: string;
   summary: string | null;
   body: string;
+  /** Short discipline label for the card ("AI agent", "Web app"). */
+  category: string | null;
+  /** What we delivered, shown as tags. */
+  services: string[];
+  year: number | null;
+  /** Client or product name, only when cleared for display. */
+  client: string | null;
+  featured_on_home: boolean;
+  sort_order: number;
   status: "draft" | "published";
   published_at: string | null;
   created_at: string;

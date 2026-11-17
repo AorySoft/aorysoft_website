@@ -116,10 +116,18 @@ export async function getIndexablePages(): Promise<IndexablePage[]> {
   if ((cases?.length ?? 0) >= 1) {
     pages.push({
       path: "/work",
-      title: "Case studies",
+      title: "Our work",
       description:
         "Selected AorySoft work — real projects cleared for public display.",
     });
+    for (const item of cases ?? []) {
+      pages.push({
+        path: `/work/${item.slug}`,
+        title: item.title,
+        description: item.summary || `${item.title}, a project by AorySoft.`,
+        lastModified: item.updated_at,
+      });
+    }
   }
 
   if ((reviews?.length ?? 0) >= 3) {

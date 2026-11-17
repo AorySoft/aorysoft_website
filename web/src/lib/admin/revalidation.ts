@@ -25,6 +25,7 @@ export function revalidationTargets(key: ResourceKey): RevalidationTarget[] {
   // Dynamic routes: the "page" form revalidates every instance of the pattern.
   if (key === "posts") targets.push({ path: "/blog/[slug]", type: "page" });
   if (key === "services") targets.push({ path: "/services/[slug]", type: "page" });
+  if (key === "cases") targets.push({ path: "/work/[slug]", type: "page" });
   if (key === "cases") targets.push({ path: "/work" });
   if (key === "reviews") targets.push({ path: "/reviews" });
 
